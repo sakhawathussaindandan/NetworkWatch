@@ -1,0 +1,130 @@
+I want you to build a complete Network Monitoring System with UI and dashboard design modeled exactly after the Proton VPN desktop app interface (login screen + main dashboard). Match the Proton VPN visual style precisely: gradients, transparency, spacing, fonts, glow effects, shadows, and animations — but replace all texts, labels and icons with content appropriate for a company Network Monitoring System.
+Important: visuals and styling must look the same as Proton VPN (desktop app). Functionality, content and wording must be customized for network monitoring.
+________________________________________
+UI / Frontend Requirements
+1) Login Screen (Proton VPN look & feel)
+•	Recreate the Proton VPN sign-in screen layout and visual styling exactly:
+o	Same top-left logo area, left-side form panel with translucent background, same purple gradient button style and subtle inner shadows.
+o	Fields and labels should read:
+	Title: Network Monitoring System
+	Inputs: Email or username, Password
+	Buttons: Sign In, Create Admin Account
+	Secondary link: Sign in with SSO
+o	Add a small placeholder for the company logo in the same position Proton uses.
+o	All spacing, corner radii, fonts, and glow effects should be visually identical to Proton VPN.
+2) Dashboard / Main Map Screen (Proton VPN map style)
+•	After login, open a full-screen dashboard that visually matches the Proton VPN map UI:
+o	Dark theme, blurred gradient background, semi-transparent left and right sidebars, map in the center with subtle top gradient.
+o	Replace the world map with an office map centered on coordinates 27.654034671975257, 68.84119354661267 — either use:
+	A Google Static Map centered on those coordinates, OR
+	A custom SVG floorplan overlay (developer can accept an image from me later), OR
+	Mapbox with a custom style that mimics Proton’s muted map.
+o	Show devices as circular nodes placed at given coordinates or floor-map coordinates. Node visuals:
+	Online device = green dot with soft glow + shadow radius
+	Offline device = red dot with soft glow + shadow radius
+	Hover shows a tooltip with compact device summary.
+o	Left sidebar (Proton VPN style) lists device categories (expandable): Routers, Switches, PoE Switches, IP Cameras, Wi-Fi Access Points (UniFi), Servers, Custom Devices.
+o	Right sidebar (Proton VPN style) displays selected device details and actions.
+________________________________________
+Device & Monitoring Features
+Live Monitoring
+•	Support manual device entry (IP, name, type, coordinates) and automatic network discovery.
+•	Live status via periodic ping / ICMP + optional SNMP checks.
+•	Real-time updates via WebSocket.
+Node Tooltip / Quick Info
+•	Device Name
+•	IP Address
+•	MAC Address
+•	Model
+•	Manufacturer
+•	Current Status (Online/Offline)
+•	Latency (ms)
+•	Last Seen / Uptime
+Device Detail Panel (right sidebar on click)
+•	Live status badge (online/offline)
+•	Ping / Latency / Packet Loss %
+•	Uptime and last reboot time
+•	IP conflict detection (flag if two devices share same IP)
+•	Error & alert list (recent events)
+•	Action buttons: Refresh, Reboot (if supported), Rename, Export logs
+•	Historical charts (last 24h latency and uptime graph)
+Alerts & Notifications
+•	Real-time alerts for:
+o	Device offline
+o	High packet loss
+o	IP conflicts
+o	SNMP errors
+•	Visual and textual alert area; option to acknowledge alerts.
+________________________________________
+Network Discovery & Scanning
+Auto-scan options
+•	Scan by CIDR / subnet (e.g., 192.168.1.0/24) OR IP range.
+•	Passive discovery via ARP table + active ping sweep.
+•	SNMP discovery to identify switch ports, device models and interfaces.
+•	Device fingerprinting (detect cameras, APs, routers, switches).
+Device classification
+•	Auto-detect device type (camera, router, AP, switch, server) and suggest icon.
+________________________________________
+Office Map Integration & Coordinates
+•	Use the provided coordinates 27.654034671975257, 68.84119354661267 to center the office map.
+•	Allow admin to upload a floorplan image or provide exact coordinates (x,y on the floorplan) for each device.
+•	Provide an editor mode where the admin can drag device icons to the correct map positions (and save coordinates).
+•	Option to overlay Google Maps markers or to use an SVG floorplan with exact placement.
+________________________________________
+Backend Requirements
+•	Provide a choice of backend stacks: Python (FastAPI) OR Node.js (Express). Implement sample in one of them (preferably FastAPI for SNMP modules).
+•	Implement:
+o	REST API for device CRUD, scan operations, map positions, settings.
+o	WebSocket endpoint for live status push to frontend.
+o	Background worker to perform periodic pings, SNMP polls, and scans.
+o	IP conflict detection routine.
+•	Libraries suggested:
+o	Python: fastapi, uvicorn, asyncio, aioping or pythonping, pysnmp, apscheduler, websockets.
+o	Node: express, ws/socket.io, ping, snmp-native (if Node chosen).
+________________________________________
+Database
+•	Use Postgresql.
+•	Store all data 
+o	Devices (name, ip, mac, type, model, vendor, position, notes)
+o	Device status history (timestamp, ping, packet_loss)
+o	Alerts / logs
+o	Map configuration and asset references
+________________________________________
+Real-time & UX
+•	Use WebSocket to stream live device state updates to the React front end.
+•	Frontend should subscribe to updates and animate node state changes (green↔red).
+•	Smooth transitions, glow animations, and shadow radius for active nodes.
+________________________________________
+Frontend Stack & Styling
+•	React with Tailwind CSS (use utility classes plus custom CSS to match Proton VPN exactly).
+•	Use a font similar to Proton VPN (use system/default or Google Font closest match).
+•	Create reusable components that mimic Proton VPN UI components (left & right sidebars, floating connect/fastest-country button equivalent, map canvas).
+•	Map rendering: use SVG or Canvas to draw nodes and glow effects; implement zoom & pan.
+________________________________________
+Features to Deliver (Minimum Viable Product)
+1.	Login screen matching Proton VPN visuals (customized text).
+2.	Dashboard centered at coordinates 27.654034671975257, 68.84119354661267.
+3.	Left device category panel and right device detail panel (Proton VPN style).
+4.	Manual device add (with coordinates) and ping-based status updates.
+5.	WebSocket real-time updates and visual green/red glow nodes.
+6.	IP conflict detection and alerts.
+7.	Network scan (CIDR or IP range) that discovers devices and classifies them.
+8.	Instructions to run the project on Replit (how to start backend and frontend).
+________________________________________
+Deliverables (What I expect from you)
+•	Full project folder structure ready to paste/run in Replit.
+•	Complete frontend code (React + Tailwind) that reproduces Proton VPN UI and dashboard.
+•	Complete backend code (FastAPI or Express) with scan/ping/SNMP functionality and WebSocket.
+•	Database schema and a seed script with sample devices.
+•	A README with step-by-step Replit run instructions.
+•	A note describing where to change the office coordinates (already set to 27.654034671975257, 68.84119354661267).
+•	A short admin guide describing how to add devices, set map coordinates, and run a network scan.
+________________________________________
+Extra enhancements (optional, nice-to-have)
+•	Device historical graphs (latency / uptime).
+•	Filter & search devices.
+•	Save map snapshots and export device lists (CSV).
+•	Role based access (Admin / Viewer).
+•	Mobile responsive view of dashboard.
+________________________________________
+
