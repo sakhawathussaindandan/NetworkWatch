@@ -5,6 +5,7 @@ import { NetworkMap } from "@/components/NetworkMap";
 import { LeftSidebar } from "@/components/LeftSidebar";
 import { RightSidebar } from "@/components/RightSidebar";
 import { AddDeviceDialog } from "@/components/AddDeviceDialog";
+import { ScanNetworkDialog } from "@/components/ScanNetworkDialog";
 import { AlertNotification } from "@/components/AlertNotification";
 import { Shield, Bell, Settings, Search, Menu, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import { apiRequest } from "@/lib/queryClient";
 export default function Dashboard() {
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [showAddDevice, setShowAddDevice] = useState(false);
+  const [showScanNetwork, setShowScanNetwork] = useState(false);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [recentAlerts, setRecentAlerts] = useState<Alert[]>([]);
 
@@ -165,6 +167,7 @@ export default function Dashboard() {
           <div className="absolute top-6 left-1/2 -translate-x-1/2 z-20">
             <Button
               data-testid="button-scan-network"
+              onClick={() => setShowScanNetwork(true)}
               className="bg-proton-gradient hover:opacity-90 text-white font-medium shadow-glow-purple px-8 h-12"
             >
               <Activity className="w-5 h-5 mr-2" />
@@ -203,6 +206,15 @@ export default function Dashboard() {
         open={showAddDevice}
         onOpenChange={setShowAddDevice}
         onDeviceAdded={refetchDevices}
+      />
+
+      {/* Scan network dialog */}
+      <ScanNetworkDialog
+        open={showScanNetwork}
+        onOpenChange={setShowScanNetwork}
+        onDevicesAdded={refetchDevices}
+        centerLat={27.654034671975257}
+        centerLng={68.84119354661267}
       />
 
       {/* Alert notifications */}

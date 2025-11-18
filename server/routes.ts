@@ -310,18 +310,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Network scanning endpoint (simplified)
+  // Network scanning endpoint
   app.post("/api/devices/scan", async (req, res) => {
     try {
       const { target, type } = req.body;
       
-      // For demo purposes, return a simplified scan result
-      // In production, you would use proper network scanning tools
+      if (type !== "cidr") {
+        return res.status(400).json({ message: "Only CIDR notation is currently supported" });
+      }
+
+      // Parse CIDR notation
+      const ipLib = await import("ip");
+      const [baseIp, maskBits] = target.split("/");
+      const mask = parseInt(maskBits);
+      
+      if (!baseIp || isNaN(mask) || mask < 8 || mask > 32) {
+        return res.status(400).json({ message: "Invalid CIDR notation. Example: 192.168.1.0/24" });
+      }
+
+      // Limit scan size for performance (max /24 network = 254 hosts)
+      if (mask < 24) {
+        return res.status(400).json({ 
+          message: "Network too large. Please use /24 or smaller (e.g., 192.168.1.0/24)" 
+        });
+      }
+
+      // Calculate IP range
+      const subnet = ipLib.subnet(baseIp, ipLib.fromPrefixLen(mask));
+      const firstHost = ipLib.toLong(subnet.firstAddress);
+      const lastHost = ipLib.toLong(subnet.lastAddress);
+      
+      // Scan network (ping sweep)
+      const discovered: Array<{
+        ip: string;
+        mac?: string;
+        hostname?: string;
+        latency?: number;
+      }> = [];
+
+      const scanPromises: Promise<void>[] = [];
+      const maxHosts = Math.min(lastHost - firstHost + 1, 254); // Safety limit
+      
+      for (let i = 0; i < maxHosts; i++) {
+        const hostLong = firstHost + i;
+        const hostIp = ipLib.fromLong(hostLong);
+        
+        // Skip network and broadcast addresses
+        if (hostIp === subnet.networkAddress || hostIp === subnet.broadcastAddress) {
+          continue;
+        }
+
+        // Ping each host
+        scanPromises.push(
+          (async () => {
+            try {
+              const result = await pingDevice(hostIp);
+              if (result.alive) {
+                discovered.push({
+                  ip: hostIp,
+                  latency: result.latency,
+                  hostname: hostIp, // Could enhance with DNS lookup
+                });
+              }
+            } catch (error) {
+              // Silently skip unreachable hosts
+            }
+          })()
+        );
+      }
+
+      // Wait for all pings to complete (with timeout)
+      await Promise.all(scanPromises);
+
       res.json({
-        message: "Network scan initiated",
-        target,
-        type,
-        note: "Full network scanning requires additional system permissions and tools",
+        devices: discovered,
+        scanned: maxHosts,
+        found: discovered.length,
       });
     } catch (error: any) {
       console.error("Network scan error:", error);
